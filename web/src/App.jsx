@@ -16,6 +16,11 @@ export default function App() {
   const [templateId, setTemplateId] = useState('one')
   const [status, setStatus] = useState('准备就绪')
   const [exporting, setExporting] = useState(false)
+  const picker = useRef(null)
+  const [panel, setPanel] = useState('布局')
+  useEffect(() => {
+    document.querySelector('.photo-row.selected')?.scrollIntoView({block:'nearest',inline:'nearest'})
+  }, [selectedId])
   const qaSeeded = useRef(false)
   const latestPhotos = useRef(photos)
   latestPhotos.current = photos
@@ -59,6 +64,7 @@ export default function App() {
   }
 
   const clear = () => {
+    if (!window.confirm('清空所有图片和编辑内容？')) return
     photos.forEach((photo) => URL.revokeObjectURL(photo.url))
     setPhotos([]); setSelectedId(null); setTemplateId('one'); setStatus('已清空图片列表')
   }
@@ -130,19 +136,22 @@ export default function App() {
   return <div className="app-shell">
     <header className="app-header">
       <div className="window-side">
-        <div className="traffic-lights" aria-hidden="true"><i/><i/><i/></div>
+        
         <div className="brand"><span className="brand-mark"><Images size={18}/></span><h1>戌無图片拼图</h1></div>
       </div>
-      <div className="document-state"><i/>{status}</div>
+      <div className="document-state" role="status"><i/>{status}</div>
       <div className="header-actions">
         <div className="local-badge"><ShieldCheck size={14}/>仅在本地处理</div>
         <button className="header-export" disabled={!photos.length || exporting} onClick={download}><Download size={16}/>{exporting ? '正在导出…' : '导出拼图'}</button>
       </div>
     </header>
+    <input ref={picker} hidden multiple type="file" accept="image/*" onChange={e => { addFiles(e.target.files); e.target.value = '' }}/>
     <div className="workspace">
-      <PhotoRail photos={photos} selectedId={selected?.id} onSelect={setSelectedId} onAdd={addFiles} onRemove={removeSelected} onClear={clear} onMove={move}/>
-      <CanvasPreview photos={photos} settings={settings} template={activeTemplate} onFiles={addFiles}/>
-      <Inspector photos={photos} selected={selected} settings={settings} templateId={activeTemplate.id} onSettings={(key, value) => setSettings((current) => ({ ...current, [key]: value }))} onTemplate={setTemplateId} onNudge={nudge} onZoom={zoomSelected} onSetZoom={setSelectedZoom} onReset={resetPosition} onCaption={setPhotoCaption} onToggleAllCaptions={toggleAllCaptions} onExport={download} exporting={exporting}/>
+      <PhotoRail photos={photos} selectedId={selected?.id} onSelect={setSelectedId} onAdd={() => picker.current.click()} onRemove={removeSelected} onClear={clear} onMove={move}/>
+      <CanvasPreview photos={photos} settings={settings} template={activeTemplate} onFiles={addFiles} onPick={() => picker.current.click()} selectedId={selected?.id}
+        onSelect={id => { setSelectedId(id); if (panel !== '文字') setPanel('调整') }}
+        onDragPhoto={(id, offsetX, offsetY) => setPhotos(list => list.map(p => p.id === id ? {...p, offsetX, offsetY} : p))}/>
+      <Inspector panel={panel} setPanel={setPanel} photos={photos} selected={selected} settings={settings} templateId={activeTemplate.id} onSettings={(key, value) => setSettings((current) => ({ ...current, [key]: value }))} onTemplate={setTemplateId} onNudge={nudge} onZoom={zoomSelected} onSetZoom={setSelectedZoom} onReset={resetPosition} onCaption={setPhotoCaption} onToggleAllCaptions={toggleAllCaptions} onExport={download} exporting={exporting}/>
     </div>
     <footer className="status-bar"><span>图片 {photos.length} / {MAX_PHOTOS}</span><span>所有处理均在浏览器本地完成</span><span>{settings.ratio} · 长边 {settings.longEdge}px · {settings.format}</span></footer>
   </div>

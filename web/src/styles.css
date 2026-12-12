@@ -244,3 +244,64 @@ input[type="range"] { height: 18px; width: 100%; accent-color: var(--accent); cu
   :root { --border: rgba(0,0,0,.38); --separator: rgba(0,0,0,.3); }
   .app-header, .photo-rail, .inspector { background: #fff; }
 }
+.inspector section {display:none;padding:20px 18px}
+.inspector[data-panel="布局"] [data-tool="布局"] {display:block}
+.inspector[data-panel="调整"] [data-tool="调整"] {display:block}
+.inspector[data-panel="文字"] [data-tool="文字"] {display:block}
+.inspector[data-panel="导出"] [data-tool="导出"] {display:block}
+.inspector nav {display:flex;background:#eaeaef;padding:3px;margin:16px;border-radius:12px}
+.inspector nav button {flex:1;border:0;background:none;border-radius:9px;height:36px;font-size:14px;cursor:pointer}
+.inspector nav [aria-pressed=true] {background:white;box-shadow:0 1px 4px #0002;font-weight:600}
+.selection {margin:16px;font-size:13px;color:#555;overflow-wrap:anywhere}
+.inspector h3,.brand h1 {font-size:16px}
+.inspector :is(label,button,select,.toggle-copy strong,.caption-field input),.button,.header-export,.rail-heading strong {font-size:13px}
+.inspector :is(small,output,code,.privacy-note,.section-title span,.template-grid span),.panel-heading p,.photo-meta small,.rail-heading span,.status-bar,.canvas-toolbar,.canvas-footnote,.document-state,.local-badge,.photo-meta strong {font-size:12px;color:#62626a}
+.inspector :is(.ratio-grid button,.zoom-controls button,select,.caption-field input,.caption-all-button),.rail-actions button {min-height:38px}
+.inspector .template-grid button {padding:9px 2px}
+.inspector .template-grid svg {width:40px;height:40px}
+.inspector .dpad {border:none;padding:0;margin:0;width:auto;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px)}
+.position-readout {font-size:12px}
+.photo-row {grid-template-columns:48px minmax(0,1fr)}
+.preview-zone {background:radial-gradient(#d5d8df .8px, transparent 1px) center/18px 18px,#eef0f4}
+.canvas-frame {height:100%;container-type:size;display:flex;justify-content:center;align-items:center}
+.artboard {position:relative;max-width:100cqw;max-height:100cqh;container-type:inline-size;width:100%;height:auto}
+.artboard canvas {width:100%;height:100%;max-height:none;touch-action:none;cursor:grab}
+.artboard canvas:active {cursor:grabbing}
+.outline {position:absolute;pointer-events:none;outline:2px solid var(--accent);box-shadow:inset 0 0 0 1px white}
+.canvas-frame.is-empty {height:min(320px,85%);background:#ffffffcf;border-color:#abb6ca}
+.empty-state {border:none;background:none;width:100%;height:100%;align-content:center;cursor:pointer;color:var(--accent)}
+.empty-state strong {font-size:19px;color:#1d1d1f}
+.empty-state span {font-size:13px;color:#616773}
+.canvas-toolbar,.canvas-footnote {white-space:nowrap}
+@media(max-width:1020px){
+  .app-shell {height:100dvh;display:grid;grid-template-rows:56px 1fr 24px}
+  .app-header {height:56px}
+  .workspace {display:grid;grid-template-columns:100%;grid-template-rows:37dvh auto minmax(0,1fr);grid-template-areas:"preview" "photos" "inspector"}
+  .preview-zone {min-height:0;padding:12px 16px}
+  .canvas-toolbar,.canvas-footnote,.photo-rail .panel-heading,.photo-meta,.rail-heading>div:first-child {display:none}
+  .photo-rail {padding:6px 12px;display:grid;grid-template-columns:1fr auto;gap:4px;border:0}
+  .rail-actions .primary {flex:none}
+  .rail-heading {margin:0}
+  .order-buttons button {width:36px;height:36px}
+  .photo-list {display:flex;grid-column:1/-1;overflow:auto;padding:3px}
+  .photo-row {flex:none;width:auto;padding:2px;display:block}
+  .photo-row img {display:block;width:42px;height:42px}
+  .inspector nav {margin:6px 12px;position:sticky;top:0;z-index:3}
+  .inspector section {padding:12px 16px}
+  .status-bar {display:block;height:24px;text-align:center}
+  .status-bar span {display:none}
+  .status-bar span:first-child {display:block}
+  .inspector .caption-field input {font-size:16px}
+}
+@media(max-height:550px) and (max-width:1020px){
+  .workspace {grid-template-columns:48% 52%;grid-template-areas:"preview inspector" "photos inspector";grid-template-rows:1fr auto}
+  .rail-actions button {padding:0 4px;font-size:11px}
+}
+.canvas-frame.is-empty {display:flex}
+.inspector nav button {transition:none}
+@media(max-width:1020px){
+  .workspace:has(.is-empty) {grid-template-rows:30dvh auto minmax(0,1fr)}
+  .canvas-frame.is-empty {width:100%;height:100%}
+  .photo-rail:has(.photo-list:empty) {display:none}
+  .status-bar span:first-child {line-height:24px}
+}

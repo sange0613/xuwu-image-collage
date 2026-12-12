@@ -49,9 +49,9 @@ function drawCaption(ctx, photo, cell) {
   if (!photo.captionEnabled || !text) return
 
   const shortEdge = Math.min(cell.width, cell.height)
-  const fontSize = Math.max(16, Math.min(42, shortEdge * .09))
-  const inset = Math.max(9, shortEdge * .04)
-  const horizontalPadding = Math.max(8, fontSize * .58)
+  const fontSize = Math.min(Math.max(ctx.canvas.width, ctx.canvas.height) * .022, shortEdge * .095)
+  const inset = shortEdge * .045
+  const horizontalPadding = photo.captionBackground ? fontSize * .58 : 0
   const labelHeight = fontSize * 1.68
   const maxLabelWidth = Math.max(1, cell.width - inset * 2)
   ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`
