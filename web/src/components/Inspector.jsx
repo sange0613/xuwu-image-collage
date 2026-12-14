@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Download, Eye, EyeOff, LocateFixed, Minus, Plus } from 'lucide-react'
 import { getTemplates } from '../geometry.js'
+import { Presets } from './Presets.jsx'
 
 const ratios = ['3:4', '1:1', '9:16', '2:3', '4:3', '3:2', '16:9']
 
@@ -7,19 +8,20 @@ function TemplateIcon({ template }) {
   return <svg viewBox="0 0 54 54" aria-hidden="true">{template.cells.map((cell, i) => <rect key={i} x={2 + cell.x * 50} y={2 + cell.y * 50} width={Math.max(2, cell.width * 50 - 2)} height={Math.max(2, cell.height * 50 - 2)} rx="2"/>)}</svg>
 }
 
-export function Inspector({ panel, setPanel, photos, selected, settings, templateId, onSettings, onTemplate, onNudge, onZoom, onSetZoom, onReset, onCaption, onToggleAllCaptions, onExport, exporting }) {
+export function Inspector({ applyPreset, panel, setPanel, photos, selected, settings, templateId, onSettings, onTemplate, onNudge, onZoom, onSetZoom, onReset, onCaption, onToggleAllCaptions, onExport, exporting }) {
   const board = templateId === 'materials'
   const templates = getTemplates(photos.length || 1)
   const selectedZoom = selected?.zoom || 1
   const enabledCaptionCount = photos.reduce((count, photo) => count + (photo.captionEnabled ? 1 : 0), 0)
   const allCaptionsEnabled = photos.length > 0 && enabledCaptionCount === photos.length
   return <aside className="inspector" data-panel={panel}>
-    <nav aria-label="拼图工具">{['布局','调整','文字','导出'].map(name =>
+    <nav aria-label="拼图工具">{['布局','调整','文字','预设','导出'].map(name =>
       <button key={name} aria-pressed={panel === name} onClick={e => {
         setPanel(name)
         e.currentTarget.closest('aside').scrollTop = 0
       }}>{name}</button>)}</nav>
-    {panel !== '布局' && panel !== '导出' && <p className="selection">{selected ? '当前图片 · ' + selected.name : '请先添加图片'}</p>}
+    {panel === '预设' && <Presets photos={photos} settings={settings} template={templates.find(t=>t.id===templateId)} apply={applyPreset}/>}
+    {['调整','文字'].includes(panel) && <p className="selection">{selected ? '当前图片 · ' + selected.name : '请先添加图片'}</p>}
     {board ? <section data-tool="布局"><h3>材质板 · 3:4</h3><p className="board-note">第 1 张为主图，其余按顺序自动排列。在「文字」中编辑品牌和双语名称。</p></section> : <section data-tool="布局"><div className="section-title"><h3>画布比例</h3><span>{settings.ratio}</span></div><div className="ratio-grid">{ratios.map((ratio) => <button key={ratio} className={settings.ratio === ratio ? 'active' : ''} aria-pressed={settings.ratio === ratio} onClick={() => onSettings('ratio', ratio)}>{ratio}</button>)}</div></section>}
     <section data-tool="布局"><div className="section-title"><h3>拼图布局</h3><span>{photos.length || 1} 图</span></div><div className="template-grid">{templates.map((item) => <button key={item.id} className={templateId === item.id ? 'active' : ''} aria-pressed={templateId === item.id} title={item.name} onClick={() => onTemplate(item.id)}><TemplateIcon template={item}/><span>{item.name}</span></button>)}</div></section>
     {!board && <section data-tool="布局" className="sliders"><div className="section-title"><h3>间隙与圆角</h3><span>平滑边缘</span></div>

@@ -122,6 +122,14 @@ export default function App() {
     })
   }
 
+  const applyPreset = item => {
+    setSettings(item.settings)
+    setTemplateId(item.layout)
+    setPhotos(current => current.map((photo,i) => ({
+      ...photo, ...(item.styles[i] ?? item.styles.at(-1)),
+    })))
+  }
+
   const download = async () => {
     setExporting(true); setStatus('正在生成高清拼图…')
     try {
@@ -154,7 +162,7 @@ export default function App() {
       <CanvasPreview photos={photos} settings={settings} template={activeTemplate} onFiles={addFiles} onPick={() => picker.current.click()} selectedId={selected?.id}
         onSelect={id => { setSelectedId(id); if (panel !== '文字') setPanel('调整') }}
         onDragPhoto={(id, offsetX, offsetY) => setPhotos(list => list.map(p => p.id === id ? {...p, offsetX, offsetY} : p))}/>
-      <Inspector panel={panel} setPanel={setPanel} photos={photos} selected={selected} settings={settings} templateId={activeTemplate.id} onSettings={(key, value) => setSettings((current) => ({ ...current, [key]: value }))} onTemplate={setTemplateId} onNudge={nudge} onZoom={zoomSelected} onSetZoom={setSelectedZoom} onReset={resetPosition} onCaption={setPhotoCaption} onToggleAllCaptions={toggleAllCaptions} onExport={download} exporting={exporting}/>
+      <Inspector applyPreset={applyPreset} panel={panel} setPanel={setPanel} photos={photos} selected={selected} settings={settings} templateId={activeTemplate.id} onSettings={(key, value) => setSettings((current) => ({ ...current, [key]: value }))} onTemplate={setTemplateId} onNudge={nudge} onZoom={zoomSelected} onSetZoom={setSelectedZoom} onReset={resetPosition} onCaption={setPhotoCaption} onToggleAllCaptions={toggleAllCaptions} onExport={download} exporting={exporting}/>
     </div>
     <footer className="status-bar"><span>图片 {photos.length} / {MAX_PHOTOS}</span><span>所有处理均在浏览器本地完成</span><span>{settings.ratio} · 长边 {settings.longEdge}px · {settings.format}</span></footer>
   </div>

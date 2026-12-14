@@ -307,4 +307,11 @@ input[type="range"] { height: 18px; width: 100%; accent-color: var(--accent); cu
 }
 .board-note {font-size:13px;line-height:1.6;color:#62626a;margin:10px 0 0}
 .inspector .caption-field {font-size:13px}
+.presets {padding:12px 18px 36px;overflow-wrap:anywhere;font-size:14px}
+.presets article {padding:16px 0;border-top:1px solid var(--border)}
+.presets p {font-size:13px;color:#62626a;line-height:1.6}
+.presets [role=status] {color:#0064c9}
+.presets article button {margin-right:6px;min-height:36px}
+.presets article button:first-of-type {color:#0064c9;background:#edf5ff}
+.presets article button:last-child {color:#ba302d}
 .inspector .caption-field input {font-size:14px}
