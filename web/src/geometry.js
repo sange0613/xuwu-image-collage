@@ -77,6 +77,26 @@ const TEMPLATES = {
   ],
 }
 
+// Reference poster: 828 × 1104, measured without the screenshot letterbox.
+function materialBoard(count) {
+  const cells = [rect(0, 0, 1, 561 / 1104)]
+  const n = count - 1
+  const rows = n <= 4 ? [n] : [Math.ceil(n / 2), Math.floor(n / 2)]
+  rows.forEach((columns, row) => {
+    const width = (754 - 12 * (columns - 1)) / columns
+    const y = row ? 831 : 607
+    const height = rows.length === 1 ? 346 : row ? 122 : 180
+    for (let i = 0; i < columns; i++) {
+      cells.push(rect((37 + i * (width + 12)) / 828, y / 1104, width / 828, height / 1104))
+    }
+  })
+  return template('materials', '材质板', ...cells)
+}
+
+for (let count = 2; count <= MAX_PHOTOS; count++) {
+  TEMPLATES[count].push(materialBoard(count))
+}
+
 export function getTemplates(count) {
   return TEMPLATES[Math.max(1, Math.min(MAX_PHOTOS, count))]
 }

@@ -38,7 +38,7 @@ export function CanvasPreview({ photos, settings, template, onFiles, onPick, onS
     const previewEdge = 1100
     const scale = previewEdge / settings.longEdge
     renderCollage(canvasRef.current, {
-      photos, template, ratio: settings.ratio, longEdge: previewEdge,
+      ...settings, photos, template, ratio: settings.ratio, longEdge: previewEdge,
       gap: Math.round(settings.gap * scale), radius: Math.round(settings.radius * scale),
       background: settings.background,
     })

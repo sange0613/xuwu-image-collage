@@ -55,3 +55,13 @@ describe('collage geometry', () => {
     expect(placement).toEqual({ dx: -125, dy: -125, dw: 750, dh: 750 })
   })
 })
+it('matches the material reference and fits every photo count', () => {
+  for (let n = 2; n <= MAX_PHOTOS; n++) {
+    const layout = getTemplates(n).find(t => t.id === 'materials')
+    const cells = pixelCells(layout,828,1104,0)
+    expect(cells).toHaveLength(n)
+    expect(cells[0].height).toBe(561)
+    expect(cells.at(-1).y + cells.at(-1).height).toBe(953)
+    if (n === 8) expect(cells.map(c => c.y)).toEqual([0,607,607,607,607,831,831,831])
+  }
+})

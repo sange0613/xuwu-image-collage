@@ -12,7 +12,7 @@ const initialSettings = { ratio: '3:4', gap: 16, radius: 16, background: '#fffff
 export default function App() {
   const [photos, setPhotos] = useState([])
   const [selectedId, setSelectedId] = useState(null)
-  const [settings, setSettings] = useState(initialSettings)
+  const [baseSettings, setSettings] = useState({...initialSettings, brand:'IMAGIN', subtitle:'CREATIVE DESIGN', signature:'IMG素内', heading:'餐饮空间 / 室内设计 / 材质选择'})
   const [templateId, setTemplateId] = useState('one')
   const [status, setStatus] = useState('准备就绪')
   const [exporting, setExporting] = useState(false)
@@ -29,6 +29,9 @@ export default function App() {
 
   const templates = useMemo(() => getTemplates(photos.length || 1), [photos.length])
   const activeTemplate = templates.find((item) => item.id === templateId) || templates[0]
+  const settings = activeTemplate.id === 'materials'
+    ? {...baseSettings, ratio:'3:4', radius:0, gap:0}
+    : baseSettings
   const selected = photos.find((photo) => photo.id === selectedId) || photos[0] || null
 
   const addFiles = async (fileList) => {
@@ -40,7 +43,7 @@ export default function App() {
     const loaded = results.filter((result) => result.status === 'fulfilled').map((result) => result.value)
     setPhotos((current) => [...current, ...loaded])
     if (!selectedId && loaded[0]) setSelectedId(loaded[0].id)
-    setTemplateId(getTemplates(photos.length + loaded.length)[0].id)
+    setTemplateId(id => id === 'materials' && (photos.length + loaded.length) >= 2 ? id : getTemplates(photos.length + loaded.length)[0].id)
     setStatus(`已载入 ${photos.length + loaded.length} 张图片`)
   }
 
@@ -59,7 +62,7 @@ export default function App() {
     const remaining = photos.filter((photo) => photo.id !== selected.id)
     setPhotos(remaining)
     setSelectedId(remaining[0]?.id || null)
-    setTemplateId(getTemplates(remaining.length || 1)[0].id)
+    setTemplateId(id => id === 'materials' && (remaining.length || 1) >= 2 ? id : getTemplates(remaining.length || 1)[0].id)
     setStatus('已移除图片')
   }
 
@@ -122,7 +125,7 @@ export default function App() {
   const download = async () => {
     setExporting(true); setStatus('正在生成高清拼图…')
     try {
-      const blob = await exportCollage({ photos, template: activeTemplate, ratio: settings.ratio, longEdge: settings.longEdge, gap: settings.gap, radius: settings.radius, background: settings.background }, settings.format)
+      const blob = await exportCollage({ ...settings, photos, template: activeTemplate, ratio: settings.ratio, longEdge: settings.longEdge, gap: settings.gap, radius: settings.radius, background: settings.background }, settings.format)
       const url = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       const extension = settings.format === 'JPG' ? 'jpg' : settings.format.toLowerCase()

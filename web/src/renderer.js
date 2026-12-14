@@ -78,7 +78,60 @@ function drawCaption(ctx, photo, cell) {
   ctx.shadowColor = 'transparent'
 }
 
-export function renderCollage(canvas, { photos, template, ratio, longEdge, gap, radius, background }) {
+let linen
+function drawLinen(ctx) {
+  if (!linen) {
+    linen = document.createElement('canvas')
+    linen.width = linen.height = 384
+    const tile = linen.getContext('2d')
+    tile.fillStyle = '#faf6e9'
+    tile.fillRect(0,0,384,384)
+    let seed = 123
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
+    for (let i=0; i<12000; i++) {
+      tile.fillStyle = random() < .48 ? 'rgba(149,117,72,.085)' : 'rgba(255,255,255,.45)'
+      const length = random()*75
+      tile.fillRect(random()*460-76,random()*460-76,i%2 ? 1 : length,i%2 ? length : 1)
+    }
+  }
+  ctx.save()
+  ctx.scale(ctx.canvas.width/828,ctx.canvas.height/1104)
+  const weave = ctx.createPattern(linen,'repeat')
+  weave.setTransform(new DOMMatrix().scale(.55))
+  ctx.fillStyle = weave
+  ctx.fillRect(0,561,828,543)
+  ctx.restore()
+}
+
+function drawBoard(ctx, photos, template, settings) {
+  ctx.save()
+  ctx.scale(ctx.canvas.width/828,ctx.canvas.height/1104)
+  function line(value,x,y,size,width,weight=400,right=false,white=false) {
+    if (!value?.trim()) return
+    ctx.fillStyle = white ? '#fff' : '#15120e'
+    ctx.font = weight+' '+size+'px "Helvetica Neue", Arial, "PingFang SC", sans-serif'
+    ctx.textAlign = right ? 'right' : 'left'
+    ctx.fillText(value,x,y,width)
+  }
+  if (photos[0].captionEnabled) {
+    line(settings.brand,36,60,20,460,800,false,true)
+    line(settings.subtitle,36,83,20,460,400,false,true)
+    line(settings.signature,792,60,20,260,800,true,true)
+    line(settings.heading,791,1048,24,754,500,true)
+  }
+  photos.slice(1).forEach((photo,i)=>{
+    if (!photo.captionEnabled) return
+    const cell = template.cells[i+1]
+    const x = cell.x*828, bottom = (cell.y+cell.height)*1104
+    line(photo.caption,x,bottom+16,14,cell.width*828,500)
+    line(photo.english?.toUpperCase(),x,bottom+28,8,cell.width*828)
+  })
+  ctx.restore()
+}
+
+export function renderCollage(canvas, settings) {
+  const { photos, template, ratio, longEdge, gap, radius, background } = settings
+  const board = template.id === 'materials'
   const size = canvasSize(ratio, longEdge)
   canvas.width = size.width
   canvas.height = size.height
@@ -87,6 +140,7 @@ export function renderCollage(canvas, { photos, template, ratio, longEdge, gap, 
   ctx.imageSmoothingQuality = 'high'
   ctx.fillStyle = background
   ctx.fillRect(0, 0, size.width, size.height)
+  if (board) drawLinen(ctx)
   const cells = pixelCells(template, size.width, size.height, gap)
   cells.forEach((cell, index) => {
     const photo = photos[index]
@@ -96,9 +150,10 @@ export function renderCollage(canvas, { photos, template, ratio, longEdge, gap, 
     roundedRect(ctx, cell.x, cell.y, cell.width, cell.height, radius)
     ctx.clip()
     ctx.drawImage(photo.image, cell.x + placement.dx, cell.y + placement.dy, placement.dw, placement.dh)
-    drawCaption(ctx, photo, cell)
+    if (!board) drawCaption(ctx, photo, cell)
     ctx.restore()
   })
+  if (board) drawBoard(ctx, photos, template, settings)
   return size
 }
 

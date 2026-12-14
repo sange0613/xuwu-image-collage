@@ -305,3 +305,6 @@ input[type="range"] { height: 18px; width: 100%; accent-color: var(--accent); cu
   .photo-rail:has(.photo-list:empty) {display:none}
   .status-bar span:first-child {line-height:24px}
 }
+.board-note {font-size:13px;line-height:1.6;color:#62626a;margin:10px 0 0}
+.inspector .caption-field {font-size:13px}
+.inspector .caption-field input {font-size:14px}
